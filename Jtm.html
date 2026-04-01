@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mini expérience</title>
+    <meta
+      name="description"
+      content="Une mini-expérience narrative courte, fluide, tendre et auto-dérisoire."
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0b0d12;
+        --bg2: #0f1422;
+        --fg: rgba(255, 255, 255, 0.92);
+        --muted: rgba(255, 255, 255, 0.68);
+        --hair: rgba(255, 255, 255, 0.12);
+        --card: rgba(255, 255, 255, 0.06);
+        --shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+        --r: 22px;
+        --accent: #8a7bff;
+        --accent2: #34d6ff;
+        --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+        --max: 920px;
+      }
+
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f6f7fb;
+          --bg2: #ffffff;
+          --fg: rgba(10, 14, 20, 0.92);
+          --muted: rgba(10, 14, 20, 0.64);
+          --hair: rgba(10, 14, 20, 0.12);
+          --card: rgba(10, 14, 20, 0.04);
+          --shadow: 0 24px 80px rgba(0, 0, 0, 0.12);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+          Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        background: radial-gradient(1100px 700px at 20% 15%, rgba(138, 123, 255, 0.20), transparent 55%),
+          radial-gradient(900px 600px at 85% 35%, rgba(52, 214, 255, 0.16), transparent 60%),
+          linear-gradient(160deg, var(--bg), var(--bg2));
+        color: var(--fg);
+        overflow-x: hidden;
+      }
+
+      .app {
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 24px 16px;
+      }
+
+      .frame {
+        width: min(var(--max), 100%);
+        position: relative;
+      }
+
+      .panel {
+        border: 1px solid var(--hair);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04));
+        border-radius: var(--r);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(12px);
+        padding: 28px;
+      }
+
+      .center {
+        text-align: center;
+        display: grid;
+        gap: 14px;
+        justify-items: center;
+      }
+
+      .quiet {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: ui-serif, "Times New Roman", Times, serif;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+        font-size: clamp(32px, 5.2vw, 56px);
+        line-height: 1.05;
+      }
+
+      .type {
+        display: inline-block;
+        min-height: 1.2em;
+      }
+
+      .cursor {
+        display: inline-block;
+        width: 0.6ch;
+        border-bottom: 2px solid currentColor;
+        margin-left: 2px;
+        transform: translateY(-0.08em);
+        opacity: 0.9;
+        animation: blink 900ms step-end infinite;
+      }
+
+      @keyframes blink {
+        0%,
+        55% {
+          opacity: 0.9;
+        }
+        56%,
+        100% {
+          opacity: 0;
+        }
+      }
+
+      .btnrow {
+        margin-top: 6px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      button {
+        appearance: none;
+        border: 1px solid var(--hair);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--fg);
+        border-radius: 14px;
+        padding: 12px 14px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: transform 160ms var(--ease), background 160ms var(--ease),
+          border-color 160ms var(--ease);
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        border-color: rgba(255, 255, 255, 0.22);
+      }
+
+      button.primary {
+        border: 0;
+        background: linear-gradient(135deg, rgba(138, 123, 255, 0.95), rgba(52, 214, 255, 0.75));
+        box-shadow: 0 18px 50px rgba(138, 123, 255, 0.25);
+      }
+
+      .hint {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--hair);
+        background: rgba(0, 0, 0, 0.08);
+        color: var(--muted);
+        font-size: 13px;
+        letter-spacing: 0.1px;
+      }
+
+      .hint .pip {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.95), rgba(52, 214, 255, 0.8));
+        box-shadow: 0 0 0 6px rgba(52, 214, 255, 0.14);
+      }
+
+      .timeline {
+        margin-top: 6px;
+        width: min(820px, 100%);
+      }
+
+      .rail {
+        position: relative;
+        height: 74px;
+        border-radius: 18px;
+        border: 1px solid var(--hair);
+        background: rgba(255, 255, 255, 0.04);
+        overflow: hidden;
+      }
+
+      .rail::before {
+        content: "";
+        position: absolute;
+        left: 18px;
+        right: 18px;
+        top: 50%;
+        height: 2px;
+        transform: translateY(-50%);
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.10));
+      }
+
+      .dots {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 22px;
+        gap: 10px;
+      }
+
+      .dotbtn {
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.06);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        transition: transform 160ms var(--ease), border-color 160ms var(--ease);
+      }
+
+      .dotbtn:hover {
+        transform: translateY(-1px);
+        border-color: rgba(255, 255, 255, 0.30);
+      }
+
+      .dotbtn:focus-visible {
+        outline: 3px solid rgba(52, 214, 255, 0.35);
+        outline-offset: 2px;
+      }
+
+      .dotbtn .inner {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.98), rgba(138, 123, 255, 0.8));
+        box-shadow: 0 0 0 8px rgba(138, 123, 255, 0.14);
+      }
+
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.48);
+        display: grid;
+        place-items: center;
+        padding: 18px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 220ms var(--ease);
+      }
+
+      .overlay.is-open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .modal {
+        width: min(760px, 100%);
+        border-radius: 20px;
+        border: 1px solid var(--hair);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.06));
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(14px);
+        padding: 18px;
+        transform: translateY(6px) scale(0.99);
+        transition: transform 240ms var(--ease);
+      }
+
+      .overlay.is-open .modal {
+        transform: translateY(0) scale(1);
+      }
+
+      .modalhead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 6px 6px 12px;
+      }
+
+      .tag {
+        color: var(--muted);
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .tag .bar {
+        width: 22px;
+        height: 2px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, rgba(138, 123, 255, 0.85), rgba(52, 214, 255, 0.85));
+      }
+
+      .iconbtn {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        border: 1px solid var(--hair);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--fg);
+        cursor: pointer;
+      }
+
+      .modalbody {
+        padding: 6px 10px 12px;
+        display: grid;
+        gap: 10px;
+      }
+
+      .memtitle {
+        margin: 0;
+        font-family: ui-serif, "Times New Roman", Times, serif;
+        font-size: clamp(22px, 3.6vw, 30px);
+        letter-spacing: -0.01em;
+      }
+
+      .memtext {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.7;
+        font-size: 15px;
+      }
+
+      .memphoto {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border-radius: 16px;
+        border: 1px solid var(--hair);
+        background: radial-gradient(800px 380px at 20% 20%, rgba(138, 123, 255, 0.22), transparent 55%),
+          radial-gradient(700px 420px at 90% 40%, rgba(52, 214, 255, 0.18), transparent 60%),
+          rgba(255, 255, 255, 0.04);
+        display: grid;
+        place-items: center;
+        color: rgba(255, 255, 255, 0.70);
+        overflow: hidden;
+      }
+
+      .modalfoot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 0 6px 6px;
+        flex-wrap: wrap;
+      }
+
+      .nav {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .step {
+        opacity: 0;
+        transform: scale(0.985);
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        transition: opacity 420ms var(--ease), transform 520ms var(--ease);
+      }
+
+      .step.is-active {
+        opacity: 1;
+        transform: scale(1);
+        pointer-events: auto;
+        position: relative;
+      }
+
+      .fadezoom-out {
+        opacity: 0;
+        transform: scale(0.985);
+      }
+
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .step,
+        button {
+          transition: none !important;
+        }
+        .cursor {
+          animation: none;
+          opacity: 0.85;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="frame">
+        <div id="step-1" class="step is-active">
+          <section class="panel center" aria-label="Entrée">
+            <div class="sr" aria-live="polite" id="live"></div>
+            <h1>
+              <span class="type" id="t1"></span><span class="cursor" aria-hidden="true"></span>
+            </h1>
+            <h1 style="font-size: clamp(26px, 4.2vw, 44px); font-weight: 600">
+              <span class="type" id="t2"></span>
+            </h1>
+            <div class="btnrow" style="margin-top: 10px">
+              <button id="btn-1" class="primary" type="button" disabled>
+                ok j’ai un peu peur
+              </button>
+            </div>
+            <div class="quiet">Aucun menu. Juste toi, moi, et une mini progression.</div>
+          </section>
+        </div>
+
+        <div id="step-2" class="step">
+          <section class="panel center" aria-label="Tension humouristique">
+            <h1 style="font-size: clamp(30px, 4.6vw, 50px)">
+              <span class="type" id="t3"></span>
+            </h1>
+            <p class="quiet" style="max-width: 62ch; margin: 0">
+              <span class="type" id="t4"></span>
+            </p>
+            <div class="btnrow" style="margin-top: 14px">
+              <button id="btn-2" class="primary" type="button" disabled>développe stp</button>
+            </div>
+          </section>
+        </div>
+
+        <div id="step-3" class="step">
+          <section class="panel center" aria-label="Souvenirs">
+            <div class="hint" aria-hidden="true">
+              <span class="pip"></span>
+              <span>Petite timeline. Clique un point.</span>
+            </div>
+
+            <h1 style="font-size: clamp(30px, 4.6vw, 50px)">Tu veux des preuves ?</h1>
+            <p class="quiet" style="max-width: 62ch; margin: 0">
+              J’ai quelques souvenirs à te ressortir. Promis, c’est doux. (Et un peu gênant.)
+            </p>
+
+            <div class="timeline" aria-label="Timeline souvenirs">
+              <div class="rail">
+                <div class="dots" id="dots" role="list"></div>
+              </div>
+            </div>
+
+            <div class="btnrow" style="margin-top: 14px">
+              <button id="btn-3" class="primary" type="button">ok, la suite</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay" aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="memtitle">
+        <div class="modalhead">
+          <div class="tag"><span class="bar" aria-hidden="true"></span><span id="memtag">Souvenir</span></div>
+          <button class="iconbtn" id="close" type="button" aria-label="Fermer">✕</button>
+        </div>
+        <div class="modalbody">
+          <h2 class="memtitle" id="memtitle">—</h2>
+          <p class="memtext" id="memtext">—</p>
+          <div class="memphoto" id="memphoto" hidden>
+            <span class="quiet">Photo (optionnelle)</span>
+          </div>
+        </div>
+        <div class="modalfoot">
+          <div class="nav">
+            <button id="prev" type="button">←</button>
+            <button id="next" type="button">→</button>
+          </div>
+          <div class="quiet" id="memcount">1 / 3</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
+      function sleep(ms) {
+        return new Promise((r) => setTimeout(r, ms));
+      }
+
+      async function typeLine(el, text, { speed = 26, startDelay = 0 } = {}) {
+        if (!el) return;
+        el.textContent = "";
+        if (startDelay) await sleep(startDelay);
+        if (prefersReducedMotion) {
+          el.textContent = text;
+          return;
+        }
+        for (let i = 0; i < text.length; i++) {
+          el.textContent += text[i];
+          await sleep(speed);
+        }
+      }
+
+      function setLive(text) {
+        const live = document.getElementById("live");
+        if (live) live.textContent = text;
+      }
+
+      function gotoStep(fromId, toId) {
+        const from = document.getElementById(fromId);
+        const to = document.getElementById(toId);
+        if (!to) return;
+        if (from) from.classList.add("fadezoom-out");
+        setTimeout(() => {
+          if (from) {
+            from.classList.remove("is-active");
+            from.classList.remove("fadezoom-out");
+          }
+          to.classList.add("is-active");
+          window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
+        }, prefersReducedMotion ? 0 : 360);
+      }
+
+      async function run() {
+        const btn1 = document.getElementById("btn-1");
+        const btn2 = document.getElementById("btn-2");
+        const btn3 = document.getElementById("btn-3");
+
+        const memories = [
+          {
+            title: "Le premier message",
+            tag: "où j’ai relu 14 fois avant d’envoyer",
+            text: "J’ai tapé. Effacé. Retapé. Puis j’ai fait semblant d’être détendu. Spoiler : pas du tout.",
+          },
+          {
+            title: "Le premier rendez-vous",
+            tag: "où j’ai fait semblant d’être normal",
+            text: "C’était un numéro d’équilibriste entre ‘cool’ et ‘ne pas tomber amoureux en public’. J’ai perdu.",
+          },
+          {
+            title: "Le moment fatal",
+            tag: "où j’ai compris que j’étais foutu",
+            text: "Un détail tout bête. Ton regard, ton rire, je sais pas… et mon cerveau a dit : ‘ok, c’est terminé pour toi’.",
+          },
+        ];
+
+        const overlay = document.getElementById("overlay");
+        const closeBtn = document.getElementById("close");
+        const prevBtn = document.getElementById("prev");
+        const nextBtn = document.getElementById("next");
+        const dotsEl = document.getElementById("dots");
+        const memTitle = document.getElementById("memtitle");
+        const memText = document.getElementById("memtext");
+        const memTag = document.getElementById("memtag");
+        const memCount = document.getElementById("memcount");
+        const memPhoto = document.getElementById("memphoto");
+
+        let openIndex = 0;
+        let lastFocus = null;
+
+        function setModal(i) {
+          openIndex = (i + memories.length) % memories.length;
+          const m = memories[openIndex];
+          if (memTitle) memTitle.textContent = m.title;
+          if (memText) memText.textContent = m.text;
+          if (memTag) memTag.textContent = m.tag;
+          if (memCount) memCount.textContent = `${openIndex + 1} / ${memories.length}`;
+          if (memPhoto) memPhoto.hidden = true;
+        }
+
+        function openModal(i) {
+          lastFocus = document.activeElement;
+          setModal(i);
+          if (!overlay) return;
+          overlay.classList.add("is-open");
+          overlay.setAttribute("aria-hidden", "false");
+          closeBtn?.focus?.();
+        }
+
+        function closeModal() {
+          if (!overlay) return;
+          overlay.classList.remove("is-open");
+          overlay.setAttribute("aria-hidden", "true");
+          if (lastFocus?.focus) lastFocus.focus();
+        }
+
+        function renderDots() {
+          if (!dotsEl) return;
+          dotsEl.innerHTML = "";
+          memories.forEach((m, i) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "dotbtn";
+            b.setAttribute("role", "listitem");
+            b.setAttribute("aria-label", `${m.title} — ${m.tag}`);
+            b.innerHTML = `<span class="inner" aria-hidden="true"></span>`;
+            b.addEventListener("click", () => openModal(i));
+            dotsEl.appendChild(b);
+          });
+        }
+
+        await typeLine(document.getElementById("t1"), "J’ai quelque chose de très sérieux à te dire.", {
+          speed: 24,
+          startDelay: 250,
+        });
+        setLive("J’ai quelque chose de très sérieux à te dire.");
+
+        await sleep(prefersReducedMotion ? 0 : 650);
+
+        await typeLine(document.getElementById("t2"), "Vraiment très sérieux.", {
+          speed: 28,
+          startDelay: 50,
+        });
+        setLive("Vraiment très sérieux.");
+
+        if (btn1) btn1.disabled = false;
+
+        btn1?.addEventListener("click", async () => {
+          gotoStep("step-1", "step-2");
+          await sleep(prefersReducedMotion ? 0 : 180);
+
+          await typeLine(document.getElementById("t3"), "Bon… respire. C’est pas une mauvaise nouvelle.", {
+            speed: 24,
+            startDelay: 120,
+          });
+          setLive("Bon… respire. C’est pas une mauvaise nouvelle.");
+
+          await sleep(prefersReducedMotion ? 0 : 500);
+
+          await typeLine(document.getElementById("t4"), "Enfin si, pour ton cœur.", {
+            speed: 28,
+            startDelay: 40,
+          });
+          setLive("Enfin si, pour ton cœur.");
+
+          if (btn2) btn2.disabled = false;
+        });
+
+        btn2?.addEventListener("click", () => {
+          renderDots();
+          gotoStep("step-2", "step-3");
+        });
+
+        btn3?.addEventListener("click", () => {
+          // Les étapes suivantes seront ajoutées juste après.
+          openModal(0);
+        });
+
+        closeBtn?.addEventListener("click", closeModal);
+        overlay?.addEventListener("click", (e) => {
+          if (e.target === overlay) closeModal();
+        });
+
+        prevBtn?.addEventListener("click", () => setModal(openIndex - 1));
+        nextBtn?.addEventListener("click", () => setModal(openIndex + 1));
+
+        window.addEventListener("keydown", (e) => {
+          if (!overlay?.classList.contains("is-open")) return;
+          if (e.key === "Escape") closeModal();
+          if (e.key === "ArrowLeft") setModal(openIndex - 1);
+          if (e.key === "ArrowRight") setModal(openIndex + 1);
+        });
+      }
+
+      run();
+    </script>
+  </body>
+</html>
